@@ -21,6 +21,7 @@ class TarjetaRecomendacion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final TextTheme textos = Theme.of(context).textTheme;
     final Recomendacion? recomendacionActual = recomendacion;
     final bool muestraResultado =
         estado == EstadoTarjetaRecomendacion.resultado ||
@@ -37,14 +38,14 @@ class TarjetaRecomendacion extends StatelessWidget {
 
     if (estado == EstadoTarjetaRecomendacion.inicial) {
       tituloVisible = "Elige tus preferencias";
-      duracionVisible = "";
+      duracionVisible = '';
       instruccionesVisibles = mensajePendiente;
-      motivoVisible = "";
+      motivoVisible = '';
     } else if (estado == EstadoTarjetaRecomendacion.parcial) {
       tituloVisible = "Sigue eligiendo";
-      duracionVisible = "";
+      duracionVisible = '';
       instruccionesVisibles = mensajePendiente;
-      motivoVisible = "";
+      motivoVisible = '';
     } else if (muestraResultado && recomendacionActual != null) {
       tituloVisible = recomendacionActual.titulo;
       duracionVisible = duracionSeleccionada(recomendacionActual.duracion);
@@ -54,10 +55,11 @@ class TarjetaRecomendacion extends StatelessWidget {
                 "${recomendacionActual.motivo}"
           : recomendacionActual.motivo;
     } else {
-      tituloVisible = "Titulo temporal";
-      duracionVisible = "Duración temporal";
-      instruccionesVisibles = "Instrucciones temporales";
-      motivoVisible = "Motivo temporal";
+      tituloVisible = 'No podemos mostrar la recomendación';
+      duracionVisible = '';
+      instruccionesVisibles =
+          'Revisa tus elecciones para obtener una nueva propuesta.';
+      motivoVisible = '';
     }
 
     if (estado == EstadoTarjetaRecomendacion.respaldo) {
@@ -71,7 +73,7 @@ class TarjetaRecomendacion extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(20),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: surface,
         borderRadius: BorderRadius.circular(20),
@@ -104,69 +106,76 @@ class TarjetaRecomendacion extends StatelessWidget {
                   semanticLabel: "Recomendación",
                 ),
               ),
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      tituloVisible,
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        color: textPrimary,
-                      ),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      duracionVisible,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w400,
-                        color: textSecondary,
-                        fontSize: 14,
-                      ),
-                    ),
+                    Text(tituloVisible, style: textos.titleLarge),
+                    if (duracionVisible.isNotEmpty) ...<Widget>[
+                      const SizedBox(height: 4),
+                      Text(duracionVisible, style: textos.bodyMedium),
+                    ],
                   ],
                 ),
               ),
             ],
           ),
-          SizedBox(height: 16),
+          const SizedBox(height: 16),
           Text(
             instruccionesVisibles,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w400,
-              color: textPrimary,
-            ),
+            style: textos.bodyLarge?.copyWith(color: textPrimary),
           ),
-          SizedBox(height: 12),
-          Text(
-            motivoVisible,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
-              color: textSecondary,
-            ),
-          ),
-          SizedBox(height: 20),
+          if (motivoVisible.isNotEmpty) ...<Widget>[
+            const SizedBox(height: 12),
+            Text(motivoVisible, style: textos.bodyMedium),
+          ],
+          const SizedBox(height: 20),
           SizedBox(
             width: double.infinity,
-            height: 48,
             child: FilledButton(
               onPressed: alPedirOtra,
-              style: FilledButton.styleFrom(
-                backgroundColor: primary,
-                foregroundColor: onPrimary,
-                elevation: 0,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+              style: ButtonStyle(
+                backgroundColor: WidgetStateProperty.resolveWith<Color>((
+                  Set<WidgetState> estados,
+                ) {
+                  if (estados.contains(WidgetState.disabled)) {
+                    return primaryDisabled;
+                  }
+                  if (estados.contains(WidgetState.pressed)) {
+                    return primaryPressed;
+                  }
+                  if (estados.contains(WidgetState.hovered)) {
+                    return primaryHover;
+                  }
+                  return primary;
+                }),
+                foregroundColor: WidgetStateProperty.resolveWith<Color>((
+                  Set<WidgetState> estados,
+                ) {
+                  return estados.contains(WidgetState.disabled)
+                      ? onPrimaryDisabled
+                      : onPrimary;
+                }),
+                elevation: const WidgetStatePropertyAll<double>(0),
+                minimumSize: const WidgetStatePropertyAll<Size>(Size(0, 48)),
+                padding: const WidgetStatePropertyAll<EdgeInsetsGeometry>(
+                  EdgeInsets.symmetric(horizontal: 20),
                 ),
-                textStyle: const TextStyle(
-                  fontSize: 14,
-                  height: 20 / 14,
-                  fontWeight: FontWeight.w600,
+                shape: WidgetStatePropertyAll<OutlinedBorder>(
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                side: WidgetStateBorderSide.resolveWith((
+                  Set<WidgetState> estados,
+                ) {
+                  return estados.contains(WidgetState.focused)
+                      ? const BorderSide(color: focusRing, width: 2)
+                      : BorderSide.none;
+                }),
+                textStyle: WidgetStatePropertyAll<TextStyle?>(
+                  textos.labelLarge,
                 ),
               ),
               child: Text(etiquetaBoton),

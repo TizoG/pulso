@@ -3,6 +3,7 @@ import 'package:pulso/features/pulso/domain/data/catalogo_recomendaciones.dart';
 import 'package:pulso/features/pulso/domain/models/modelos.dart';
 import 'package:pulso/features/pulso/domain/models/recomendacion.dart';
 import 'package:pulso/features/pulso/domain/usecases/seleccionar_recomendacion.dart';
+import 'package:pulso/features/pulso/presentation/widgets/cabecera_pulso.dart';
 import 'package:pulso/features/pulso/presentation/widgets/grupo_pregunta.dart';
 import 'package:pulso/features/pulso/presentation/widgets/tarjeta_recomendacion.dart';
 
@@ -116,69 +117,119 @@ class _PantallaPulsoState extends State<PantallaPulso> {
             });
           }
         : null;
+
+    final Widget formulario = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: <Widget>[
+        GrupoPregunta(
+          pregunta: '¿Cuánto tiempo disponible tienes?',
+          opciones: etiquetas,
+          respuesta: indiceDuracionActual,
+          alElegirOpcion: (int indice) {
+            setState(() {
+              _duracionElegida = duracionPausa[indice];
+              _indiceAlternativa = 0;
+            });
+          },
+        ),
+        const SizedBox(height: 24),
+        GrupoPregunta(
+          pregunta: '¿Qué nivel de energía tienes?',
+          opciones: etiquetasEnergia,
+          respuesta: indiceEnergiaActual,
+          alElegirOpcion: (int indice) {
+            setState(() {
+              _energiaElegida = nivelEnergia[indice];
+              _indiceAlternativa = 0;
+            });
+          },
+        ),
+        const SizedBox(height: 24),
+        GrupoPregunta(
+          pregunta: '¿Qué intención tienes?',
+          opciones: etiquetasIntencion,
+          respuesta: indiceIntencionActual,
+          alElegirOpcion: (int indice) {
+            setState(() {
+              _intencionElegida = intencionPausa[indice];
+              _indiceAlternativa = 0;
+            });
+          },
+        ),
+      ],
+    );
+
+    final Widget tarjeta = TarjetaRecomendacion(
+      estado: estadoTarjeta,
+      recomendacion: recomendacionVisible,
+      preguntasPendientes: preguntasPendientes,
+      alPedirOtra: accionOtraIdea,
+    );
+
     return Scaffold(
       body: SafeArea(
         child: LayoutBuilder(
           builder: (BuildContext context, BoxConstraints constraints) {
-            final double anchoMaximoContenido = constraints.maxWidth >= 600
+            final bool esEscritorio = constraints.maxWidth >= 1024;
+            final bool esTablet = constraints.maxWidth >= 600;
+            final bool esMovilCompacto = constraints.maxWidth < 390;
+            final double anchoMaximoContenido = esEscritorio
+                ? 960
+                : esTablet
                 ? 560
                 : double.infinity;
+            final double paddingSuperior = esEscritorio
+                ? 48
+                : esTablet
+                ? 40
+                : esMovilCompacto
+                ? 20
+                : 24;
+            final double paddingInferior = esEscritorio
+                ? 56
+                : esTablet
+                ? 48
+                : 32;
+
+            final Widget contenidoPrincipal = esEscritorio
+                ? Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      SizedBox(width: 448, child: formulario),
+                      const SizedBox(width: 64),
+                      SizedBox(width: 448, child: tarjeta),
+                    ],
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      formulario,
+                      const SizedBox(height: 32),
+                      tarjeta,
+                    ],
+                  );
+
             return SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(16, 24, 16, 32),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                paddingSuperior,
+                16,
+                paddingInferior,
+              ),
               child: Center(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: anchoMaximoContenido),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text("Cabecera"),
-                      SizedBox(height: 32),
-
-                      GrupoPregunta(
-                        pregunta: "¿Cuanto tiempo disponible tienes?",
-                        opciones: etiquetas,
-                        respuesta: indiceDuracionActual,
-                        alElegirOpcion: (int indice) {
-                          setState(() {
-                            _duracionElegida = duracionPausa[indice];
-                            _indiceAlternativa = 0;
-                          });
-                        },
+                    children: <Widget>[
+                      SizedBox(
+                        width: double.infinity,
+                        child: CabeceraPulso(
+                          usarTituloCompacto: esMovilCompacto,
+                        ),
                       ),
-
-                      SizedBox(height: 32),
-                      GrupoPregunta(
-                        pregunta: "¿Que nivel de energía tienes?",
-                        opciones: etiquetasEnergia,
-                        respuesta: indiceEnergiaActual,
-                        alElegirOpcion: (int indice) {
-                          setState(() {
-                            _energiaElegida = nivelEnergia[indice];
-                            _indiceAlternativa = 0;
-                          });
-                        },
-                      ),
-
-                      SizedBox(height: 32),
-                      GrupoPregunta(
-                        pregunta: "¿Que intencion tienes?",
-                        opciones: etiquetasIntencion,
-                        respuesta: indiceIntencionActual,
-                        alElegirOpcion: (int indice) {
-                          setState(() {
-                            _intencionElegida = intencionPausa[indice];
-                            _indiceAlternativa = 0;
-                          });
-                        },
-                      ),
-
-                      SizedBox(height: 32),
-                      TarjetaRecomendacion(
-                        estado: estadoTarjeta,
-                        recomendacion: recomendacionVisible,
-                        preguntasPendientes: preguntasPendientes,
-                        alPedirOtra: accionOtraIdea,
-                      ),
+                      SizedBox(height: esEscritorio ? 40 : 32),
+                      contenidoPrincipal,
                     ],
                   ),
                 ),
