@@ -30,18 +30,45 @@ class TarjetaRecomendacion extends StatelessWidget {
     final String duracionVisible;
     final String instruccionesVisibles;
     final String motivoVisible;
+    final String etiquetaBoton;
+    final String mensajePendiente = preguntasPendientes == 1
+        ? "Te falta 1 pregunta por responder"
+        : "Te faltan $preguntasPendientes preguntas por responder";
 
-    if (muestraResultado && recomendacionActual != null) {
+    if (estado == EstadoTarjetaRecomendacion.inicial) {
+      tituloVisible = "Elige tus preferencias";
+      duracionVisible = "";
+      instruccionesVisibles = mensajePendiente;
+      motivoVisible = "";
+    } else if (estado == EstadoTarjetaRecomendacion.parcial) {
+      tituloVisible = "Sigue eligiendo";
+      duracionVisible = "";
+      instruccionesVisibles = mensajePendiente;
+      motivoVisible = "";
+    } else if (muestraResultado && recomendacionActual != null) {
       tituloVisible = recomendacionActual.titulo;
       duracionVisible = duracionSeleccionada(recomendacionActual.duracion);
       instruccionesVisibles = recomendacionActual.instrucciones;
-      motivoVisible = recomendacionActual.motivo;
+      motivoVisible = estado == EstadoTarjetaRecomendacion.respaldo
+          ? "No encontramos una coincidencia exacta. "
+                "${recomendacionActual.motivo}"
+          : recomendacionActual.motivo;
     } else {
       tituloVisible = "Titulo temporal";
       duracionVisible = "Duración temporal";
       instruccionesVisibles = "Instrucciones temporales";
       motivoVisible = "Motivo temporal";
     }
+
+    if (estado == EstadoTarjetaRecomendacion.respaldo) {
+      etiquetaBoton = "Revisar tus elecciones";
+    } else if (estado == EstadoTarjetaRecomendacion.resultado &&
+        alPedirOtra == null) {
+      etiquetaBoton = "Una única idea disponible";
+    } else {
+      etiquetaBoton = "Ver otra idea";
+    }
+
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(20),
@@ -142,7 +169,7 @@ class TarjetaRecomendacion extends StatelessWidget {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              child: Text("Ver otra idea"),
+              child: Text(etiquetaBoton),
             ),
           ),
         ],
