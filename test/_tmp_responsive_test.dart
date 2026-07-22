@@ -4,10 +4,7 @@ import 'package:pulso/app/aplicacion_pulso.dart';
 import 'package:pulso/features/pulso/presentation/widgets/tarjeta_recomendacion.dart';
 
 void main() {
-  Future<double> anchoTarjeta(
-    WidgetTester tester,
-    double anchoPantalla,
-  ) async {
+  Future<double> anchoTarjeta(WidgetTester tester, double anchoPantalla) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = Size(anchoPantalla, 1000);
     await tester.pumpWidget(const AppPulso());
